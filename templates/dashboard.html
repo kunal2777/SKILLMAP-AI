@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | SKILLMAP AI{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="dashboard-header">
+
+        <div>
+            <span class="eyebrow">YOUR PERSONAL SPACE</span>
+            <h1 class="section-title" style="margin-top:12px;">
+                Welcome, {{ user['name'] }}!
+            </h1>
+            <p class="subtitle">
+                Your career development journey starts here.
+            </p>
+        </div>
+
+        <a href="{{ url_for('profile') }}" class="btn btn-outline">
+            Edit Profile
+        </a>
+
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h2>{{ total }}</h2>
+            <p>Assessments Completed</p>
+        </div>
+
+        <div class="stat-card">
+            <h2>{{ completed }}</h2>
+            <p>Roadmap Tasks Completed</p>
+        </div>
+
+        <div class="stat-card">
+            <h2>{{ recommendations|length }}</h2>
+            <p>Career Paths Available</p>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">Explore Your Career</h2>
+
+    <p class="subtitle">
+        Find the right direction for your interests and abilities.
+    </p>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="card-icon">🔍</div>
+            <h3>Explore Careers</h3>
+            <p>Browse different career options and understand their skill requirements.</p>
+            <a href="{{ url_for('careers') }}" class="btn">Explore Now</a>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📝</div>
+            <h3>Take Assessment</h3>
+            <p>Evaluate your current skills for your selected career.</p>
+            <a href="{{ url_for('careers') }}" class="btn">Start Assessment</a>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">🤖</div>
+            <h3>AI Mentor</h3>
+            <p>Get guidance on learning, projects and career preparation.</p>
+            <a href="{{ url_for('mentor') }}" class="btn">Talk to Mentor</a>
+        </div>
+
+    </div>
+
+    <h2 class="section-title" style="margin-top:40px;">
+        Career Suggestions
+    </h2>
+
+    <p class="subtitle">
+        Explore career paths based on the interests in your profile.
+    </p>
+
+    <div class="grid">
+
+        {% for item in recommendations %}
+
+        <div class="card career-card">
+
+            <div class="card-icon">
+                {{ item.career.icon }}
+            </div>
+
+            <h3>{{ item.career.name }}</h3>
+
+            <p>{{ item.career.description }}</p>
+
+            <a href="{{ url_for('career_result', slug=item.slug) }}"
+               class="btn btn-small">
+                View Career
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <h2 class="section-title" style="margin-top:40px;">
+        Recent Assessments
+    </h2>
+
+    {% if assessments %}
+
+    <div class="table-wrap">
+
+        <table>
+
+            <tr>
+                <th>Career</th>
+                <th>Score</th>
+                <th>Date</th>
+                <th>Result</th>
+            </tr>
+
+            {% for item in assessments %}
+
+            <tr>
+                <td>{{ item['career'].replace('-', ' ').title() }}</td>
+                <td>{{ item['score'] }}%</td>
+                <td>{{ item['created_at'] }}</td>
+                <td>
+                    <a href="{{ url_for('assessment_result', result_id=item['id']) }}"
+                       class="badge">View</a>
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="card">
+        <p>You have not completed an assessment yet.</p>
+        <a href="{{ url_for('careers') }}" class="btn">Take Your First Assessment</a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

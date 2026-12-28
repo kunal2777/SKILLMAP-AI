@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | SKILLMAP AI{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <h1>My Profile</h1>
+
+    <p>Tell us about your educational background and interests.</p>
+
+    <form method="POST">
+
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" value="{{ user['name'] }}" disabled>
+        </div>
+
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" value="{{ user['email'] }}" disabled>
+        </div>
+
+        <div class="form-group">
+            <label>College / University</label>
+            <input type="text" name="college"
+                   value="{{ profile['college'] or '' }}"
+                   placeholder="Your college name">
+        </div>
+
+        <div class="form-group">
+            <label>Degree</label>
+            <input type="text" name="degree"
+                   value="{{ profile['degree'] or '' }}"
+                   placeholder="B.Tech, BCA, B.Sc etc.">
+        </div>
+
+        <div class="form-group">
+            <label>Branch / Specialisation</label>
+            <input type="text" name="branch"
+                   value="{{ profile['branch'] or '' }}"
+                   placeholder="Computer Science, Data Science etc.">
+        </div>
+
+        <div class="form-group">
+            <label>Current Academic Year</label>
+
+            <select name="year">
+                <option value="">Select Year</option>
+
+                {% for year in ['1st Year','2nd Year','3rd Year','4th Year','Graduate','Other'] %}
+
+                <option value="{{ year }}"
+                    {% if profile['year'] == year %}selected{% endif %}>
+                    {{ year }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Career Interests</label>
+            <textarea name="interests"
+                      placeholder="Example: AI, programming, data science, web development">{{ profile['interests'] or '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Current Skills</label>
+            <textarea name="skills"
+                      placeholder="Example: Python, C++, HTML, CSS">{{ profile['skills'] or '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Future Career Goal</label>
+            <textarea name="goal"
+                      placeholder="What do you want to achieve?">{{ profile['goal'] or '' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn">Save Profile</button>
+
+    </form>
+
+</div>
+
+{% endblock %}

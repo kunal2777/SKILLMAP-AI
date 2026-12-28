@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Careers | SKILLMAP AI{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <span class="eyebrow">CAREER EXPLORATION</span>
+
+    <h1 class="section-title" style="margin-top:12px;">
+        Discover Your Career Path
+    </h1>
+
+    <p class="subtitle">
+        Explore career options or use the suggestions to begin your journey.
+    </p>
+
+    <h2 class="section-title">Explore All Careers</h2>
+
+    <div class="grid">
+
+        {% for slug, career in careers.items() %}
+
+        <div class="card career-card">
+
+            <div class="card-icon">{{ career.icon }}</div>
+
+            <h3>{{ career.name }}</h3>
+
+            <p>{{ career.description }}</p>
+
+            <p style="margin-top:14px;">
+                <strong>Required Skills:</strong>
+                {{ career.skills|join(', ') }}
+            </p>
+
+            <a href="{{ url_for('career_result', slug=slug) }}"
+               class="btn btn-small">
+                Explore Career
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <h2 class="section-title" style="margin-top:45px;">
+        Suggested Career Paths
+    </h2>
+
+    <p class="subtitle">
+        These suggestions use the interests entered in your profile.
+        Complete an assessment for a more detailed skill-based analysis.
+    </p>
+
+    <div class="grid">
+
+        {% for item in recommendations %}
+
+        <div class="card">
+
+            <h3>{{ item.career.icon }} {{ item.career.name }}</h3>
+
+            <p>{{ item.career.description }}</p>
+
+            <a href="{{ url_for('career_result', slug=item.slug) }}"
+               class="btn btn-small">
+                View Suggestion
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

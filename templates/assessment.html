@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Skill Assessment | SKILLMAP AI{% endblock %}
+
+{% block content %}
+
+<div class="container" style="max-width:850px;">
+
+    <span class="eyebrow">SKILL ASSESSMENT</span>
+
+    <h1 class="section-title" style="margin-top:15px;">
+        {{ career.name }} Assessment
+    </h1>
+
+    <p class="subtitle">
+        Answer honestly to understand your current skill level.
+        There are 15 questions.
+    </p>
+
+    <div class="progress-track">
+        <div id="assessment-progress" style="width:0%;"></div>
+    </div>
+
+    <form method="POST" id="assessment-form">
+
+        {% for q_index, question in questions %}
+
+        <div class="question-card">
+
+            <span class="badge">Question {{ loop.index }} of 15</span>
+
+            <h3 style="margin-top:15px;">
+                {{ question.question }}
+            </h3>
+
+            {% for option_text, value in question.options %}
+
+            <label>
+                <input type="radio"
+                       name="q{{ q_index }}"
+                       value="{{ value }}"
+                       required>
+
+                {{ option_text }}
+            </label>
+
+            {% endfor %}
+
+        </div>
+
+        {% endfor %}
+
+        <button type="submit" class="btn">
+            Submit Assessment →
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

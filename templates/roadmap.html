@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Learning Roadmap | SKILLMAP AI{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <span class="eyebrow">PERSONALISED LEARNING JOURNEY</span>
+
+    <h1 class="section-title" style="margin-top:15px;">
+        {{ career.name }} Roadmap
+    </h1>
+
+    <p class="subtitle">
+        Follow each milestone and track your learning progress.
+    </p>
+
+    <div class="card">
+
+        <div style="display:flex;justify-content:space-between;gap:10px;">
+
+            <strong>Your Progress</strong>
+
+            <strong>{{ percentage }}%</strong>
+
+        </div>
+
+        <div class="progress-track">
+            <div style="width:{{ percentage }}%;"></div>
+        </div>
+
+        <p>
+            {{ completed_count }} of {{ total }} milestones completed.
+        </p>
+
+    </div>
+
+    <h2 class="section-title" style="margin-top:35px;">
+        Your Learning Milestones
+    </h2>
+
+    {% for title, description in career.roadmap %}
+
+    <form method="POST" class="roadmap-item">
+
+        <input type="hidden" name="task" value="{{ title }}">
+
+        <input type="hidden" name="completed"
+               value="{{ 1 if progress.get(title, 0) else 0 }}">
+
+        <input type="checkbox"
+               class="roadmap-checkbox"
+               {% if progress.get(title, 0) %}checked{% endif %}>
+
+        <div>
+
+            <span class="badge">STEP {{ loop.index }}</span>
+
+            <h3 style="margin-top:7px;">{{ title }}</h3>
+
+            <p>{{ description }}</p>
+
+            <p style="margin-top:8px;font-weight:700;color:#7057c4;">
+                {% if progress.get(title, 0) %}
+                    Completed ✓
+                {% else %}
+                    Mark as completed when finished
+                {% endif %}
+            </p>
+
+        </div>
+
+    </form>
+
+    {% endfor %}
+
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline">
+        Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

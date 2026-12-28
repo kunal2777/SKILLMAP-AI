@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}SKILLMAP AI | Find Your Career Path{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-content">
+
+        <span class="eyebrow">YOUR FUTURE STARTS HERE</span>
+
+        <h1>
+            Discover Your Skills.<br>
+            <span>Build Your Future.</span>
+        </h1>
+
+        <p>
+            Confused about your career direction?
+            SKILLMAP AI helps you explore career options,
+            understand your skills and create a personalised
+            learning journey.
+        </p>
+
+        <a href="{{ url_for('register') }}" class="btn">
+            Get Started →
+        </a>
+
+        <a href="{{ url_for('login') }}" class="btn btn-outline">
+            Login
+        </a>
+
+    </div>
+</section>
+
+<section class="container" id="features">
+
+    <h2 class="section-title">Everything You Need to Grow</h2>
+
+    <p class="subtitle">
+        One platform to explore, assess and develop your skills.
+    </p>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="card-icon">🎯</div>
+            <h3>Career Discovery</h3>
+            <p>Explore different career paths and discover opportunities.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📝</div>
+            <h3>Skill Assessment</h3>
+            <p>Evaluate your current skills through structured questions.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📊</div>
+            <h3>Skill Gap Analysis</h3>
+            <p>Understand your strengths and areas that need improvement.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">🗺️</div>
+            <h3>Personalised Roadmap</h3>
+            <p>Follow a structured learning journey for your chosen career.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📈</div>
+            <h3>Progress Tracking</h3>
+            <p>Track your completed learning milestones.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">🤖</div>
+            <h3>AI Mentor</h3>
+            <p>Get learning guidance and career preparation suggestions.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="container" style="text-align:center;">
+
+    <h2 class="section-title">Ready to Discover Your Potential?</h2>
+
+    <p class="subtitle">
+        Start your career exploration journey today.
+    </p>
+
+    <a href="{{ url_for('register') }}" class="btn">
+        Create Your Account →
+    </a>
+
+</section>
+
+{% endblock %}

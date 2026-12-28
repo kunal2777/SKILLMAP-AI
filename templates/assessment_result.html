@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Results | SKILLMAP AI{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <span class="eyebrow">YOUR ASSESSMENT REPORT</span>
+
+    <h1 class="section-title" style="margin-top:15px;">
+        Assessment Completed!
+    </h1>
+
+    <p class="subtitle">
+        Here is your skill assessment for {{ career.name }}.
+    </p>
+
+    <div class="card" style="text-align:center;padding:40px;">
+
+        <div style="font-size:55px;">🎯</div>
+
+        <h2>Your Career Skill Score</h2>
+
+        <h1 style="font-size:65px;color:#8872d9;">
+            {{ result['score'] }}%
+        </h1>
+
+        <p>
+            This score represents your assessed skills against the
+            selected career's requirements. It is not a probability
+            of getting a job.
+        </p>
+
+    </div>
+
+    <h2 class="section-title" style="margin-top:35px;">
+        Skill Analysis
+    </h2>
+
+    {% for skill in career.skills %}
+
+    <div class="card" style="margin-bottom:15px;">
+
+        <div style="display:flex;justify-content:space-between;gap:10px;">
+
+            <strong>{{ skill }}</strong>
+
+            <strong>
+                {{ category_scores.get(skill, 25) }}%
+            </strong>
+
+        </div>
+
+        <div class="skill-bar">
+            <div style="width:{{ category_scores.get(skill, 25) }}%;"></div>
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+    <div class="grid" style="margin-top:30px;">
+
+        <div class="card">
+
+            <h3>💪 Your Strengths</h3>
+
+            {% if strengths %}
+
+                {% for skill, value in strengths %}
+
+                    <p style="margin-top:12px;">
+                        <strong>{{ skill }}</strong> — {{ value }}%
+                    </p>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>Keep practising to develop your strengths.</p>
+
+            {% endif %}
+
+        </div>
+
+        <div class="card">
+
+            <h3>📚 Areas to Improve</h3>
+
+            {% if improvements %}
+
+                {% for skill, value in improvements %}
+
+                    <p style="margin-top:12px;">
+                        <strong>{{ skill }}</strong> — {{ value }}%
+                    </p>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>Continue developing your skills through projects.</p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="card" style="margin-top:30px;">
+
+        <h2>What's Next?</h2>
+
+        <p style="margin:10px 0 20px;">
+            Follow your learning roadmap and work on the skills
+            that need improvement.
+        </p>
+
+        <a href="{{ url_for('roadmap', slug=result['career']) }}"
+           class="btn">
+            View My Roadmap
+        </a>
+
+        <a href="{{ url_for('history') }}"
+           class="btn btn-outline">
+            Assessment History
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
