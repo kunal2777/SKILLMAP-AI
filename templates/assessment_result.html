@@ -16,55 +16,84 @@
         Here is your skill assessment for {{ career.name }}.
     </p>
 
-    <div class="card" style="text-align:center;padding:40px;">
+    <div class="card result-hero-card">
 
-        <div style="font-size:55px;">🎯</div>
-
-        <h2>Your Career Skill Score</h2>
-
-        <h1 style="font-size:65px;color:#8872d9;">
-            {{ result['score'] }}%
-        </h1>
-
-        <p>
-            This score represents your assessed skills against the
-            selected career's requirements. It is not a probability
-            of getting a job.
-        </p>
-
-    </div>
-
-    <h2 class="section-title" style="margin-top:35px;">
-        Skill Analysis
-    </h2>
-
-    {% for skill in career.skills %}
-
-    <div class="card" style="margin-bottom:15px;">
-
-        <div style="display:flex;justify-content:space-between;gap:10px;">
-
-            <strong>{{ skill }}</strong>
-
-            <strong>
-                {{ category_scores.get(skill, 25) }}%
-            </strong>
-
+        <div class="result-score-ring">
+            <span class="result-emoji">{{ career.icon }}</span>
+            <h1 class="result-score-value">{{ result['score'] }}%</h1>
+            <p class="result-score-label">Overall Career Skill Score</p>
         </div>
 
-        <div class="skill-bar">
-            <div style="width:{{ category_scores.get(skill, 25) }}%;"></div>
+        <div class="result-readiness">
+            <span class="badge badge-{{ readiness.tone }}">{{ readiness.label }}</span>
+            <h2 style="margin-top:10px;">Career Readiness Summary</h2>
+            <p style="margin-top:8px;">{{ readiness.summary }}</p>
+            <p style="margin-top:10px;font-size:13px;">
+                Assessed on {{ result['created_at'] }}. This score reflects your responses against {{ career.name }} skill weights, not a hiring guarantee.
+            </p>
         </div>
 
     </div>
 
-    {% endfor %}
+    <div class="analytics-grid" style="margin-top:26px;">
 
-    <div class="grid" style="margin-top:30px;">
+        <div class="card chart-card">
+            <div class="chart-card-head">
+                <div>
+                    <h3>Skill Radar Profile</h3>
+                    <p>Visual balance across {{ career.name }} categories.</p>
+                </div>
+            </div>
+
+            {% if radar_data %}
+                <div id="result-skill-radar" class="chart-stage" data-chart="radar" data-source="result-radar-data"></div>
+                <script type="application/json" id="result-radar-data">{{ radar_data | tojson }}</script>
+                <p class="chart-summary">
+                    Category scores:
+                    {% for item in radar_data %}{{ item.label }} ({{ item.value }}%){% if not loop.last %}, {% endif %}{% endfor %}.
+                </p>
+            {% else %}
+                <div class="empty-state">
+                    <p>No category breakdown available for this archived record.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="card chart-card">
+            <div class="chart-card-head">
+                <div>
+                    <h3>Category-Wise Breakdown</h3>
+                    <p>Weighted skills compared against the 65% strength threshold.</p>
+                </div>
+            </div>
+
+            {% if bar_data %}
+                <div id="result-skill-bars" class="chart-stage" data-chart="horizontal-bars" data-source="result-bars-data"></div>
+                <script type="application/json" id="result-bars-data">{{ bar_data | tojson }}</script>
+            {% endif %}
+
+            <div class="skill-detail-list">
+                {% for skill in career.skills %}
+                <div class="skill-detail-row">
+                    <div style="display:flex;justify-content:space-between;gap:10px;">
+                        <strong>{{ skill }}</strong>
+                        <strong>{{ category_scores.get(skill, 25) }}%</strong>
+                    </div>
+                    <div class="skill-bar" style="margin:6px 0 0;">
+                        <div style="width:{{ category_scores.get(skill, 25) }}%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="grid grid-2" style="margin-top:26px;">
 
         <div class="card">
 
-            <h3>💪 Your Strengths</h3>
+            <h3>💪 Strongest Skills</h3>
 
             {% if strengths %}
 
@@ -78,7 +107,7 @@
 
             {% else %}
 
-                <p>Keep practising to develop your strengths.</p>
+                <p style="margin-top:10px;">Keep practising to develop your strengths above 65%.</p>
 
             {% endif %}
 
@@ -86,7 +115,7 @@
 
         <div class="card">
 
-            <h3>📚 Areas to Improve</h3>
+            <h3>📚 Skills Requiring Improvement</h3>
 
             {% if improvements %}
 
@@ -100,7 +129,7 @@
 
             {% else %}
 
-                <p>Continue developing your skills through projects.</p>
+                <p style="margin-top:10px;">Great balance — continue developing your skills through projects.</p>
 
             {% endif %}
 
@@ -108,7 +137,20 @@
 
     </div>
 
-    <div class="card" style="margin-top:30px;">
+    <div class="card" style="margin-top:26px;">
+        <h3>🎯 Personalized Recommendations</h3>
+        {% if score_recommendations %}
+            <ul class="recommendation-list">
+                {% for rec_text in score_recommendations %}
+                    <li>{{ rec_text }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p style="margin-top:10px;">Review your assessment history or explore another career path.</p>
+        {% endif %}
+    </div>
+
+    <div class="card" style="margin-top:26px;">
 
         <h2>What's Next?</h2>
 
@@ -117,15 +159,23 @@
             that need improvement.
         </p>
 
-        <a href="{{ url_for('roadmap', slug=result['career']) }}"
-           class="btn">
-            View My Roadmap
-        </a>
+        <div class="action-group">
+            {% if career_exists %}
+            <a href="{{ url_for('roadmap', slug=result['career']) }}"
+               class="btn">
+                View My Roadmap
+            </a>
+            <a href="{{ url_for('assessment', slug=result['career']) }}"
+               class="btn btn-outline">
+                Retake Assessment
+            </a>
+            {% endif %}
 
-        <a href="{{ url_for('history') }}"
-           class="btn btn-outline">
-            Assessment History
-        </a>
+            <a href="{{ url_for('history') }}"
+               class="btn btn-outline">
+                Assessment History
+            </a>
+        </div>
 
     </div>
 

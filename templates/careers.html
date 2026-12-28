@@ -13,18 +13,128 @@
     </h1>
 
     <p class="subtitle">
-        Explore career options or use the suggestions to begin your journey.
+        Explore all 5 supported careers, see how each matches your profile, and compare your assessed scores.
     </p>
 
-    <h2 class="section-title">Explore All Careers</h2>
+    <div class="card chart-card" style="margin-bottom:38px;">
+        <div class="chart-card-head">
+            <div>
+                <h2>Career Score Comparison</h2>
+                <p>Comparing your latest assessment score across the 5 supported careers.</p>
+            </div>
+            <span class="badge">{{ assessed_count }} of {{ comparison_rows|length }} Assessed</span>
+        </div>
+
+        <div id="careers-comparison-chart" class="chart-stage" data-chart="career-bars" data-source="careers-comparison-data"></div>
+        <script type="application/json" id="careers-comparison-data">{{ comparison_chart_data | tojson }}</script>
+
+        <div class="table-wrap" style="margin-top:18px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Career</th>
+                        <th>Profile Match</th>
+                        <th>Assessment Score</th>
+                        <th>Roadmap Progress</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in comparison_rows %}
+                    <tr>
+                        <td><strong>{{ row.icon }} {{ row.name }}</strong></td>
+                        <td><span class="badge">{{ row.match_label }} · {{ row.match_score }}%</span></td>
+                        <td>
+                            {% if row.assessed %}
+                                <span class="badge badge-success">{{ row.assessment_score }}%</span>
+                            {% else %}
+                                <span class="badge badge-muted">Not Assessed</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ row.roadmap_completed }} / {{ row.roadmap_total }} ({{ row.roadmap_pct }}%)</td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="{{ url_for('assessment', slug=row.slug) }}" class="btn btn-small">
+                                    {{ 'Retake' if row.assessed else 'Assess' }}
+                                </a>
+                                <a href="{{ url_for('roadmap', slug=row.slug) }}" class="btn btn-small btn-outline">
+                                    Roadmap
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <h2 class="section-title">
+        Suggested Career Paths
+    </h2>
+
+    <p class="subtitle">
+        Ranked using your profile interests, skills, branch, goal, and completed assessments.
+    </p>
+
+    <div class="grid">
+
+        {% for item in recommendations %}
+
+        <div class="card career-card">
+
+            <div class="card-header-row">
+                <div class="card-icon">{{ item.career.icon }}</div>
+                <span class="badge">{{ item.match_label }} · {{ item.match_score }}%</span>
+            </div>
+
+            <h3>{{ item.career.name }}</h3>
+
+            <p>{{ item.career.description }}</p>
+
+            <div class="skill-chip-row">
+                {% for skill in item.career.skills %}
+                    <span class="skill-chip">{{ skill }}</span>
+                {% endfor %}
+            </div>
+
+            <p style="margin-top:10px;font-size:13px;">
+                {{ item.reason }}
+            </p>
+
+            <div class="card-actions">
+                <a href="{{ url_for('assessment', slug=item.slug) }}" class="btn btn-small">
+                    Take Assessment
+                </a>
+                <a href="{{ url_for('career_result', slug=item.slug) }}" class="btn btn-small btn-outline">
+                    Details
+                </a>
+                <a href="{{ url_for('roadmap', slug=item.slug) }}" class="btn btn-small btn-outline">
+                    Roadmap
+                </a>
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <h2 class="section-title" style="margin-top:45px;">Explore All Careers</h2>
 
     <div class="grid">
 
         {% for slug, career in careers.items() %}
+        {% set rec = rec_by_slug.get(slug) %}
 
         <div class="card career-card">
 
-            <div class="card-icon">{{ career.icon }}</div>
+            <div class="card-header-row">
+                <div class="card-icon">{{ career.icon }}</div>
+                {% if rec %}
+                <span class="badge">{{ rec.match_score }}% Match</span>
+                {% endif %}
+            </div>
 
             <h3>{{ career.name }}</h3>
 
@@ -35,40 +145,16 @@
                 {{ career.skills|join(', ') }}
             </p>
 
-            <a href="{{ url_for('career_result', slug=slug) }}"
-               class="btn btn-small">
-                Explore Career
-            </a>
-
-        </div>
-
-        {% endfor %}
-
-    </div>
-
-    <h2 class="section-title" style="margin-top:45px;">
-        Suggested Career Paths
-    </h2>
-
-    <p class="subtitle">
-        These suggestions use the interests entered in your profile.
-        Complete an assessment for a more detailed skill-based analysis.
-    </p>
-
-    <div class="grid">
-
-        {% for item in recommendations %}
-
-        <div class="card">
-
-            <h3>{{ item.career.icon }} {{ item.career.name }}</h3>
-
-            <p>{{ item.career.description }}</p>
-
-            <a href="{{ url_for('career_result', slug=item.slug) }}"
-               class="btn btn-small">
-                View Suggestion
-            </a>
+            <div class="card-actions">
+                <a href="{{ url_for('career_result', slug=slug) }}"
+                   class="btn btn-small">
+                    Explore Career
+                </a>
+                <a href="{{ url_for('assessment', slug=slug) }}"
+                   class="btn btn-small btn-outline">
+                    Assess
+                </a>
+            </div>
 
         </div>
 
