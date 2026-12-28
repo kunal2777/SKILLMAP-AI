@@ -10,13 +10,42 @@
 
     <div class="card" style="margin-top:20px;">
 
-        <div class="card-icon">{{ career.icon }}</div>
+        <div class="card-header-row">
+            <div class="card-icon">{{ career.icon }}</div>
+            {% if recommendation %}
+            <span class="badge">{{ recommendation.match_label }} · {{ recommendation.match_score }}%</span>
+            {% endif %}
+        </div>
 
         <h1 class="section-title">{{ career.name }}</h1>
 
         <p>{{ career.description }}</p>
 
-        <h3 style="margin-top:25px;">Skills Required</h3>
+        {% if recommendation %}
+        <p style="margin-top:10px;font-size:14px;">
+            <strong>Profile Alignment:</strong> {{ recommendation.reason }}
+        </p>
+        {% endif %}
+
+        <div class="stats" style="margin-top:22px;margin-bottom:10px;">
+            <div class="stat-card">
+                <span class="stat-label">Latest Assessment</span>
+                <h2>{{ latest_assessment['score'] ~ '%' if latest_assessment else 'Not Assessed' }}</h2>
+                <p>{{ latest_assessment['created_at'] if latest_assessment else 'Take the 10-question skill check' }}</p>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Roadmap Progress</span>
+                <h2>{{ roadmap_pct }}%</h2>
+                <p>{{ roadmap_done }} of {{ roadmap_total }} milestones completed</p>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Core Skills</span>
+                <h2>{{ career.skills|length }}</h2>
+                <p>{{ career.skills|join(', ') }}</p>
+            </div>
+        </div>
+
+        <h3 style="margin-top:20px;">Skills Required</h3>
 
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
 
@@ -26,14 +55,14 @@
 
         </div>
 
-        <h3 style="margin-top:30px;">Your Next Steps</h3>
+        <h3 style="margin-top:25px;">Your Next Steps</h3>
 
         <p style="margin-top:10px;">
             Start with a skill assessment to understand your current
             strengths and the areas you should develop for this career.
         </p>
 
-        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:25px;">
+        <div class="action-group" style="margin-top:20px;">
 
             <a href="{{ url_for('assessment', slug=slug) }}"
                class="btn">
@@ -43,6 +72,11 @@
             <a href="{{ url_for('roadmap', slug=slug) }}"
                class="btn btn-outline">
                 View Learning Roadmap
+            </a>
+
+            <a href="{{ url_for('careers') }}"
+               class="btn btn-outline">
+                Compare All Careers
             </a>
 
         </div>

@@ -13,56 +13,144 @@
     </h1>
 
     <p class="subtitle">
-        Follow each milestone and track your learning progress.
+        Track milestone completion, see completed vs. pending progress, and focus on priority skills first.
     </p>
 
-    <div class="card">
+    <div class="analytics-grid">
 
-        <div style="display:flex;justify-content:space-between;gap:10px;">
+        <div class="card chart-card">
 
-            <strong>Your Progress</strong>
+            <div style="display:flex;justify-content:space-between;gap:10px;">
+                <strong>Overall Completion</strong>
+                <strong id="roadmap-percentage">{{ percentage }}%</strong>
+            </div>
 
-            <strong>{{ percentage }}%</strong>
+            <div class="progress-track">
+                <div id="roadmap-progress-bar" style="width:{{ percentage }}%;"></div>
+            </div>
+
+            <p id="roadmap-progress-text">
+                {{ completed_count }} of {{ total }} milestones completed.
+            </p>
+
+            <div class="donut-layout" style="margin-top:16px;">
+                <div id="roadmap-donut-chart"
+                     class="donut-stage"
+                     data-chart="donut"
+                     data-completed="{{ completed_count }}"
+                     data-pending="{{ pending_count }}"
+                     data-label="Milestones"></div>
+
+                <div class="donut-stats">
+                    <div class="donut-stat-row">
+                        <span class="dot dot-primary"></span>
+                        <span>Completed</span>
+                        <strong id="roadmap-completed-count">{{ completed_count }}</strong>
+                    </div>
+                    <div class="donut-stat-row">
+                        <span class="dot dot-muted"></span>
+                        <span>Pending</span>
+                        <strong id="roadmap-pending-count">{{ pending_count }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div id="roadmap-status" class="inline-feedback" role="status" aria-live="polite" hidden></div>
 
         </div>
 
-        <div class="progress-track">
-            <div style="width:{{ percentage }}%;"></div>
-        </div>
+        <div class="card chart-card">
 
-        <p>
-            {{ completed_count }} of {{ total }} milestones completed.
-        </p>
+            <div class="chart-card-head">
+                <div>
+                    <h3>Skill-Wise Progress</h3>
+                    <p>Milestone completion grouped by {{ career.name }} skill areas.</p>
+                </div>
+            </div>
+
+            <div id="roadmap-skill-progress" class="mini-progress-list">
+                {% for sp in skill_progress %}
+                <div class="mini-progress-item" data-skill-row="{{ sp.skill }}">
+                    <div class="mini-progress-head">
+                        <span>
+                            {{ sp.skill }}
+                            {% if sp.is_priority %}
+                            <span class="badge badge-warn">Priority ({{ sp.assessment_score }}%)</span>
+                            {% elif sp.assessment_score is not none %}
+                            <span class="badge badge-success">Assessed {{ sp.assessment_score }}%</span>
+                            {% endif %}
+                        </span>
+                        <strong data-skill-pct>{{ sp.completed }}/{{ sp.total }} ({{ sp.percentage }}%)</strong>
+                    </div>
+                    <div class="skill-bar" style="margin:6px 0 0;">
+                        <div data-skill-bar style="width:{{ sp.percentage }}%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+        </div>
 
     </div>
+
+    {% if priority_skills %}
+    <h2 class="section-title" style="margin-top:32px;">Priority Skills to Strengthen</h2>
+    <p class="subtitle">Skills below 65% in your latest assessment are highlighted so you can focus here first.</p>
+    <div class="grid">
+        {% for ps in priority_skills %}
+        <div class="card priority-skill-card">
+            <span class="badge badge-warn">Assessed: {{ ps.assessment_score }}%</span>
+            <h3 style="margin-top:10px;">{{ ps.skill }}</h3>
+            <p>{{ ps.completed }} of {{ ps.total }} related milestone(s) completed ({{ ps.percentage }}%).</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
 
     <h2 class="section-title" style="margin-top:35px;">
         Your Learning Milestones
     </h2>
 
-    {% for title, description in career.roadmap %}
+    {% if has_assessment %}
+    <p class="subtitle">
+        Milestones linked to skills below 65% in your latest assessment are prioritised at the top.
+    </p>
+    {% endif %}
 
-    <form method="POST" class="roadmap-item">
+    {% if milestones %}
 
-        <input type="hidden" name="task" value="{{ title }}">
+    {% for item in milestones %}
+
+    <form method="POST" class="roadmap-item {% if progress.get(item.title, 0) %}roadmap-item-done{% endif %}">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <input type="hidden" name="task" value="{{ item.title }}">
 
         <input type="hidden" name="completed"
-               value="{{ 1 if progress.get(title, 0) else 0 }}">
+               value="{{ 1 if progress.get(item.title, 0) else 0 }}">
 
         <input type="checkbox"
                class="roadmap-checkbox"
-               {% if progress.get(title, 0) %}checked{% endif %}>
+               aria-label="Mark {{ item.title }} as completed"
+               {% if progress.get(item.title, 0) %}checked{% endif %}>
 
         <div>
 
             <span class="badge">STEP {{ loop.index }}</span>
 
-            <h3 style="margin-top:7px;">{{ title }}</h3>
+            {% if item.is_priority %}
+            <span class="badge badge-warn" style="margin-left:6px;">
+                Priority Focus: {{ item.weak_skills|join(', ') }}
+            </span>
+            {% endif %}
 
-            <p>{{ description }}</p>
+            <h3 style="margin-top:7px;">{{ item.title }}</h3>
 
-            <p style="margin-top:8px;font-weight:700;color:#7057c4;">
-                {% if progress.get(title, 0) %}
+            <p>{{ item.description }}</p>
+
+            <p class="roadmap-status-text" style="margin-top:8px;font-weight:700;color:#7057c4;">
+                {% if progress.get(item.title, 0) %}
                     Completed ✓
                 {% else %}
                     Mark as completed when finished
@@ -75,9 +163,22 @@
 
     {% endfor %}
 
-    <a href="{{ url_for('dashboard') }}" class="btn btn-outline">
-        Back to Dashboard
-    </a>
+    {% else %}
+
+    <div class="card">
+        <p>No roadmap milestones are available for this career yet.</p>
+    </div>
+
+    {% endif %}
+
+    <div class="action-group" style="margin-top:20px;">
+        <a href="{{ url_for('assessment', slug=slug) }}" class="btn">
+            Take / Retake Assessment
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline">
+            Back to Dashboard
+        </a>
+    </div>
 
 </div>
 

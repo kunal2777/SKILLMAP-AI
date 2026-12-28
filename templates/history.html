@@ -40,7 +40,7 @@
                 <tr>
 
                     <td>
-                        {{ careers[record['career']].name }}
+                        {{ careers[record['career']].name if record['career'] in careers else record['career'].replace('-', ' ').title() }}
                     </td>
 
                     <td>

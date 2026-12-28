@@ -46,11 +46,14 @@
 
         <form method="POST" style="margin-top:25px;">
 
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
             <div class="form-group">
 
-                <label>Ask Your Question</label>
+                <label for="mentor-question">Ask Your Question</label>
 
                 <textarea
+                    id="mentor-question"
                     name="question"
                     placeholder="Type your next question here..."
                     required></textarea>
@@ -62,6 +65,15 @@
             </button>
 
         </form>
+
+        {% if chat_history %}
+        <form action="{{ url_for('clear_mentor_chat') }}" method="POST" style="margin-top:12px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline btn-small">
+                Clear Chat
+            </button>
+        </form>
+        {% endif %}
 
     </div>
 

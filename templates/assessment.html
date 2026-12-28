@@ -14,20 +14,29 @@
 
     <p class="subtitle">
         Answer honestly to understand your current skill level.
-        There are 15 questions.
+        There are {{ questions|length }} questions.
     </p>
 
-    <div class="progress-track">
-        <div id="assessment-progress" style="width:0%;"></div>
+    <div class="assessment-progress-wrap">
+        <div class="progress-meta">
+            <strong>Assessment Progress</strong>
+            <span id="assessment-count">0 of {{ questions|length }} answered</span>
+        </div>
+        <div class="progress-track">
+            <div id="assessment-progress" style="width:0%;"></div>
+        </div>
+        <div id="assessment-error" class="inline-feedback" role="alert" hidden></div>
     </div>
 
-    <form method="POST" id="assessment-form">
+    <form method="POST" id="assessment-form" novalidate>
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
         {% for q_index, question in questions %}
 
         <div class="question-card">
 
-            <span class="badge">Question {{ loop.index }} of 15</span>
+            <span class="badge">Question {{ loop.index }} of {{ questions|length }}</span>
 
             <h3 style="margin-top:15px;">
                 {{ question.question }}

@@ -6,6 +6,17 @@
 
     <title>{% block title %}SKILLMAP AI{% endblock %}</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+          media="print"
+          onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet"
+              href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap">
+    </noscript>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
@@ -21,19 +32,38 @@
 
         {% if session.get('user_id') %}
 
-            <a href="{{ url_for('dashboard') }}">Dashboard</a>
-            <a href="{{ url_for('careers') }}">Careers</a>
-            <a href="{{ url_for('history') }}">History</a>
-            <a href="{{ url_for('mentor') }}">AI Mentor</a>
-            <a href="{{ url_for('profile') }}">Profile</a>
-            <a href="{{ url_for('logout') }}" class="logout-link btn btn-small">Logout</a>
+            <a href="{{ url_for('dashboard') }}"
+               class="{{ 'active' if request.endpoint == 'dashboard' else '' }}"
+               {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+            <a href="{{ url_for('careers') }}"
+               class="{{ 'active' if request.endpoint in ['careers', 'career_result', 'assessment', 'roadmap'] else '' }}"
+               {% if request.endpoint in ['careers', 'career_result', 'assessment', 'roadmap'] %}aria-current="page"{% endif %}>Careers</a>
+            <a href="{{ url_for('history') }}"
+               class="{{ 'active' if request.endpoint in ['history', 'assessment_result'] else '' }}"
+               {% if request.endpoint in ['history', 'assessment_result'] %}aria-current="page"{% endif %}>History</a>
+            <a href="{{ url_for('mentor') }}"
+               class="{{ 'active' if request.endpoint == 'mentor' else '' }}"
+               {% if request.endpoint == 'mentor' %}aria-current="page"{% endif %}>AI Mentor</a>
+            <a href="{{ url_for('profile') }}"
+               class="{{ 'active' if request.endpoint == 'profile' else '' }}"
+               {% if request.endpoint == 'profile' %}aria-current="page"{% endif %}>Profile</a>
+            <form action="{{ url_for('logout') }}" method="POST" style="display:inline;margin:0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="logout-link btn btn-small">Logout</button>
+            </form>
 
         {% else %}
 
-            <a href="{{ url_for('index') }}">Home</a>
-            <a href="#features">Features</a>
-            <a href="{{ url_for('login') }}">Login</a>
-            <a href="{{ url_for('register') }}" class="btn btn-small">Get Started</a>
+            <a href="{{ url_for('index') }}"
+               class="{{ 'active' if request.endpoint == 'index' else '' }}"
+               {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Home</a>
+            <a href="{{ url_for('index') }}#features">Features</a>
+            <a href="{{ url_for('login') }}"
+               class="{{ 'active' if request.endpoint == 'login' else '' }}"
+               {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Login</a>
+            <a href="{{ url_for('register') }}"
+               class="btn btn-small"
+               {% if request.endpoint == 'register' %}aria-current="page"{% endif %}>Get Started</a>
 
         {% endif %}
 
@@ -43,8 +73,9 @@
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}
-        <div class="flash {{ category }}">
-            {{ message }}
+        <div class="flash {{ category }}" role="alert">
+            <span>{{ message }}</span>
+            <button type="button" class="flash-dismiss" aria-label="Dismiss notification">&times;</button>
         </div>
     {% endfor %}
 {% endwith %}
